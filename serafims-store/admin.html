@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Admin | Serafim Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Inter:wght@300;400;500;600&family=UnifrakturMaguntia&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="images/logo-serafim.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="admin-body">
+  <div class="bg-texture" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand-logo" aria-label="Voltar para a Serafim Store">
+        <img src="images/logo-serafim.png" alt="Logo Serafim" class="brand-avatar" />
+        <span class="brand-gothic">Serafim</span>
+        <span class="brand-sub">ADMIN</span>
+      </a>
+
+      <nav class="nav-menu admin-nav-actions" aria-label="Ações do painel">
+        <a href="index.html" class="btn btn-ghost btn-sm">Ver Loja</a>
+        <button type="button" class="btn btn-primary btn-sm" id="exportJsBtn">
+          Baixar products.js
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" id="lockAdminBtn" hidden>
+          Bloquear
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================
+       TELA DE SENHA (BLOQUEIO DO PAINEL ADMIN)
+       =================================================================== -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-card">
+      <img src="images/logo-serafim.png" alt="Logo Serafim" class="auth-logo" />
+      <span class="section-tag">Acesso Restrito</span>
+      <h1 class="auth-title">Painel Admin</h1>
+      <p class="auth-desc">Digite a senha para adicionar, editar ou excluir produtos.</p>
+
+      <form class="gothic-form admin-form" id="authForm" novalidate>
+        <div class="form-group">
+          <label for="authPassword">Senha</label>
+          <input
+            type="password"
+            id="authPassword"
+            placeholder="Digite a senha do painel"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <div class="form-feedback error" id="authError" role="alert" hidden></div>
+        <button type="submit" class="btn btn-primary btn-full">Entrar no Painel</button>
+      </form>
+
+      <a href="index.html" class="auth-back-link">&larr; Voltar para a loja</a>
+    </div>
+  </div>
+
+  <main class="admin-main" id="adminMain" hidden>
+    <div class="container">
+      <header class="admin-header">
+        <div>
+          <span class="section-tag">Gerenciamento</span>
+          <h1 class="section-title">Painel Administrativo</h1>
+          <p class="section-desc">
+            Adicione, edite, exclua produtos, faça upload de novas fotos e atualize os dados da loja. As alterações aparecem na hora na vitrine.
+          </p>
+        </div>
+        <div class="admin-stats" id="adminStats"></div>
+      </header>
+
+      <div id="adminToast" class="form-feedback" role="status" aria-live="polite" hidden></div>
+
+      <div class="admin-grid">
+        <!-- ===============================================================
+             FORMULÁRIO: ADICIONAR / EDITAR PRODUTO
+             =============================================================== -->
+        <section class="admin-panel">
+          <div class="panel-header">
+            <h2 class="panel-title" id="formHeading">Adicionar Novo Produto</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="cancelEditBtn" hidden>
+              Cancelar Edição
+            </button>
+          </div>
+
+          <form class="gothic-form admin-form" id="productForm" novalidate>
+            <input type="hidden" id="prodId" />
+
+            <div class="form-group">
+              <label for="prodName">Nome do Produto <span class="required">*</span></label>
+              <input type="text" id="prodName" placeholder="Ex: Colar Cruz Gótica Prateada" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="prodCategory">Categoria <span class="required">*</span></label>
+                <select id="prodCategory" required>
+                  <option value="Colares">Colares</option>
+                  <option value="Anéis">Anéis</option>
+                  <option value="Pulseiras/Braceletes">Pulseiras/Braceletes</option>
+                  <option value="Cintos">Cintos</option>
+                  <option value="Chokers">Chokers</option>
+                  <option value="Outros">Outros</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="prodPrice">Preço <span class="required">*</span></label>
+                <input type="text" id="prodPrice" placeholder="Ex: R$ 29,90" value="R$ 00,00" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="checkbox-label" for="prodInStock">
+                <input type="checkbox" id="prodInStock" checked />
+                <span>Produto em estoque (disponível para encomenda)</span>
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label for="prodDesc">Descrição</label>
+              <textarea id="prodDesc" rows="3" placeholder="Detalhes do material, cor, tamanho..."></textarea>
+            </div>
+
+            <!-- Upload e Gerenciador de Imagens -->
+            <div class="form-group">
+              <label>Fotos do Produto (Upload ou URL)</label>
+
+              <div class="upload-dropzone" id="uploadDropzone">
+                <input type="file" id="prodImageFiles" accept="image/*" multiple hidden />
+                <p class="dropzone-text">
+                  Arraste imagens aqui ou
+                  <button type="button" class="link-btn" id="pickImagesBtn">escolha do computador</button>
+                </p>
+                <span class="dropzone-hint">Aceita múltiplas fotos (PNG, JPG, WEBP). Otimizadas automaticamente.</span>
+              </div>
+
+              <div class="url-add-row">
+                <input type="text" id="prodImageUrl" placeholder="Ou cole URL / caminho (ex: images/nova-foto.jpg)" />
+                <button type="button" class="btn btn-outline btn-sm" id="addImageUrlBtn">Adicionar</button>
+              </div>
+
+              <div class="gallery-preview" id="galleryPreview"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full" id="submitProductBtn">
+              Adicionar Produto
+            </button>
+          </form>
+        </section>
+
+        <!-- ===============================================================
+             LISTA DE PRODUTOS + CONFIGURAÇÕES
+             =============================================================== -->
+        <div class="admin-side-col">
+          <section class="admin-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Catálogo Atual</h2>
+              <div class="catalog-filters-inline">
+                <input type="search" id="adminSearch" placeholder="Buscar peça..." aria-label="Buscar peça" />
+                <select id="adminCategoryFilter" aria-label="Filtrar por categoria">
+                  <option value="Todos">Todas</option>
+                  <option value="Colares">Colares</option>
+                  <option value="Anéis">Anéis</option>
+                  <option value="Pulseiras/Braceletes">Pulseiras/Braceletes</option>
+                  <option value="Cintos">Cintos</option>
+                  <option value="Chokers">Chokers</option>
+                  <option value="Outros">Outros</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="admin-product-list" id="adminProductList"></div>
+          </section>
+
+          <!-- Configurações da Loja -->
+          <section class="admin-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Configurações de Contato</h2>
+            </div>
+
+            <form class="gothic-form admin-form" id="configForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="cfgIgHandle">Instagram (@)</label>
+                  <input type="text" id="cfgIgHandle" required />
+                </div>
+                <div class="form-group">
+                  <label for="cfgIgUrl">Link do Instagram</label>
+                  <input type="url" id="cfgIgUrl" required />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="cfgWaNumber">WhatsApp (código + DDD + número)</label>
+                  <input type="text" id="cfgWaNumber" placeholder="5500999999999" required />
+                </div>
+                <div class="form-group">
+                  <label for="cfgWaDisplay">WhatsApp (exibição)</label>
+                  <input type="text" id="cfgWaDisplay" placeholder="(00) 99999-9999" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="cfgEmail">E-mail de Contato</label>
+                <input type="email" id="cfgEmail" required />
+              </div>
+
+              <div class="config-actions">
+                <button type="submit" class="btn btn-primary">Salvar Configurações</button>
+                <button type="button" class="btn btn-restock" id="resetStoreBtn">
+                  Restaurar Padrão Original
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Alterar Senha do Painel -->
+          <section class="admin-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Segurança do Painel</h2>
+            </div>
+
+            <form class="gothic-form admin-form" id="passwordForm" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="currentPwd">Senha Atual</label>
+                  <input type="password" id="currentPwd" autocomplete="current-password" required />
+                </div>
+                <div class="form-group">
+                  <label for="newPwd">Nova Senha (mín. 4 caracteres)</label>
+                  <input type="password" id="newPwd" minlength="4" autocomplete="new-password" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-outline">Alterar Senha</button>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="products.js"></script>
+  <script src="store-data.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
