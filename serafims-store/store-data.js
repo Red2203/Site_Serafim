@@ -171,12 +171,7 @@
 
       let products = getProducts();
       if (Array.isArray(prodRows)) {
-        if (prodRows.length === 0) {
-          const defaults = getDefaultProducts();
-          products = await seedProductsToCloud(defaults);
-        } else {
-          products = prodRows.map(dbRowToProduct);
-        }
+        products = prodRows.map(dbRowToProduct);
         saveProducts(products);
       }
 
