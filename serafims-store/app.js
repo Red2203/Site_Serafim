@@ -444,4 +444,14 @@
   // Inicialização
   hydrateStoreConfig();
   renderProducts(activeCategory);
+
+  // Sincroniza com o banco de dados na nuvem (Supabase) e atualiza a vitrine
+  if (typeof SerafimStore !== "undefined" && typeof SerafimStore.syncFromCloud === "function") {
+    SerafimStore.syncFromCloud().then((res) => {
+      if (res && res.synced) {
+        hydrateStoreConfig();
+        renderProducts(activeCategory);
+      }
+    });
+  }
 })();

@@ -390,7 +390,7 @@
   });
 
   // Salvar produto (Adicionar ou Editar)
-  productForm.addEventListener("submit", (e) => {
+  productForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = prodNameInput.value.trim();
     const price = prodPriceInput.value.trim();
@@ -402,6 +402,16 @@
     const products = SerafimStore.getProducts();
     const editingId = prodIdInput.value;
 
+    const existingIdx = editingId ? products.findIndex((p) => p.id === editingId) : -1;
+    const minSort = products.reduce((min, p, i) => {
+      const s = typeof p.sortOrder === "number" ? p.sortOrder : i;
+      return Math.min(min, s);
+    }, 0);
+    const sortOrder =
+      existingIdx !== -1
+        ? (typeof products[existingIdx].sortOrder === "number" ? products[existingIdx].sortOrder : existingIdx)
+        : minSort - 1;
+
     const payload = {
       id: editingId || `${slugify(name)}-${Date.now().toString(36)}`,
       name,
@@ -410,31 +420,37 @@
       inStock: prodInStockInput.checked,
       images: [...currentImages],
       description: prodDescInput.value.trim(),
+      sortOrder,
     };
 
     try {
       if (editingId) {
-        const idx = products.findIndex((p) => p.id === editingId);
-        if (idx !== -1) products[idx] = payload;
+        if (existingIdx !== -1) products[existingIdx] = payload;
         else products.unshift(payload);
         SerafimStore.saveProducts(products);
-        showToast(`Produto "${name}" atualizado com sucesso!`);
       } else {
         products.unshift(payload);
         SerafimStore.saveProducts(products);
-        showToast(`Produto "${name}" adicionado ao catálogo!`);
       }
       resetProductForm();
       renderAdminList();
+
+      await SerafimStore.upsertProductCloud(payload, sortOrder);
+      showToast(
+        editingId
+          ? `Produto "${name}" atualizado no banco de dados!`
+          : `Produto "${name}" adicionado ao banco de dados!`
+      );
     } catch (err) {
-      showToast("Espaço de armazenamento cheio. Remova fotos muito pesadas ou baixe o products.js.", "error");
+      console.error(err);
+      showToast("Salvo localmente, mas houve erro ao sincronizar com o Supabase.", "error");
     }
   });
 
   cancelEditBtn.addEventListener("click", resetProductForm);
 
   // Ações na lista de produtos
-  adminProductList.addEventListener("click", (e) => {
+  adminProductList.addEventListener("click", async (e) => {
     const btn = e.target.closest("button[data-action]");
     if (!btn) return;
     const row = btn.closest(".admin-item-row");
@@ -449,9 +465,16 @@
       products[idx].inStock = !products[idx].inStock;
       SerafimStore.saveProducts(products);
       renderAdminList();
-      showToast(
-        `"${products[idx].name}" marcado como ${products[idx].inStock ? "Em estoque" : "Fora de estoque"}.`
-      );
+      try {
+        const sortOrder = typeof products[idx].sortOrder === "number" ? products[idx].sortOrder : idx;
+        await SerafimStore.upsertProductCloud(products[idx], sortOrder);
+        showToast(
+          `"${products[idx].name}" marcado como ${products[idx].inStock ? "Em estoque" : "Fora de estoque"} no banco.`
+        );
+      } catch (err) {
+        console.error(err);
+        showToast("Alterado localmente, mas falhou ao salvar no Supabase.", "error");
+      }
     } else if (action === "edit") {
       startEditProduct(productId);
     } else if (action === "delete") {
@@ -461,7 +484,13 @@
       SerafimStore.saveProducts(products);
       if (prodIdInput.value === productId) resetProductForm();
       renderAdminList();
-      showToast(`Produto "${targetName}" excluído.`);
+      try {
+        await SerafimStore.deleteProductCloud(productId);
+        showToast(`Produto "${targetName}" excluído do banco de dados.`);
+      } catch (err) {
+        console.error(err);
+        showToast("Excluído localmente, mas falhou ao excluir no Supabase.", "error");
+      }
     }
   });
 
@@ -469,7 +498,7 @@
   adminCategoryFilter.addEventListener("change", renderAdminList);
 
   // Configurações da loja
-  configForm.addEventListener("submit", (e) => {
+  configForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const cfg = SerafimStore.getConfig();
     cfg.instagramHandle = cfgIgHandle.value.trim();
@@ -477,8 +506,13 @@
     cfg.whatsappNumber = cfgWaNumber.value.replace(/\D/g, "");
     cfg.whatsappDisplay = cfgWaDisplay.value.trim();
     cfg.email = cfgEmail.value.trim();
-    SerafimStore.saveConfig(cfg);
-    showToast("Configurações de contato salvas!");
+    try {
+      await SerafimStore.saveConfigCloud(cfg);
+      showToast("Configurações de contato salvas no banco de dados!");
+    } catch (err) {
+      console.error(err);
+      showToast("Salvo localmente, mas falhou ao salvar no Supabase.", "error");
+    }
   });
 
   // Exportar products.js pronto
@@ -503,15 +537,24 @@
   });
 
   // Restaurar padrão original
-  resetStoreBtn.addEventListener("click", () => {
-    if (!window.confirm("Isso vai apagar as edições locais e restaurar os produtos originais do arquivo products.js. Continuar?")) {
+  resetStoreBtn.addEventListener("click", async () => {
+    if (!window.confirm("Isso vai restaurar os produtos e configurações originais do arquivo products.js no banco de dados. Continuar?")) {
       return;
     }
-    SerafimStore.resetAll();
-    resetProductForm();
-    hydrateConfigForm();
-    renderAdminList();
-    showToast("Catálogo e configurações restaurados ao padrão original.");
+    try {
+      await SerafimStore.resetAllCloud();
+      resetProductForm();
+      hydrateConfigForm();
+      renderAdminList();
+      showToast("Catálogo e configurações restaurados no banco de dados.");
+    } catch (err) {
+      console.error(err);
+      SerafimStore.resetAll();
+      resetProductForm();
+      hydrateConfigForm();
+      renderAdminList();
+      showToast("Restaurado localmente, mas falhou ao restaurar no Supabase.", "error");
+    }
   });
 
   // Alterar senha do painel
@@ -544,4 +587,13 @@
   renderGalleryPreview();
   hydrateConfigForm();
   renderAdminList();
+
+  if (typeof SerafimStore.syncFromCloud === "function") {
+    SerafimStore.syncFromCloud().then((res) => {
+      if (res && res.synced) {
+        hydrateConfigForm();
+        renderAdminList();
+      }
+    });
+  }
 })();
