@@ -26,9 +26,14 @@
   const lightboxTitle = document.getElementById("lightboxTitle");
   const lightboxPrice = document.getElementById("lightboxPrice");
   const lightboxCounter = document.getElementById("lightboxCounter");
+  const lightboxCategory = document.getElementById("lightboxCategory");
+  const lightboxStock = document.getElementById("lightboxStock");
+  const lightboxDesc = document.getElementById("lightboxDesc");
+  const lightboxThumbs = document.getElementById("lightboxThumbs");
+  const lightboxActionBtn = document.getElementById("lightboxActionBtn");
   const lightboxPrev = document.getElementById("lightboxPrev");
   const lightboxNext = document.getElementById("lightboxNext");
-  let lightboxState = { gallery: [], index: 0 };
+  let lightboxState = { gallery: [], index: 0, product: null };
 
   // Menu mobile
   const navToggle = document.getElementById("navToggle");
@@ -212,6 +217,11 @@
     lightboxPrev.hidden = !hasMultiple;
     lightboxNext.hidden = !hasMultiple;
     lightboxCounter.textContent = hasMultiple ? `${index + 1} / ${gallery.length}` : "";
+    if (lightboxThumbs) {
+      lightboxThumbs.querySelectorAll(".lightbox-thumb").forEach((btn, idx) => {
+        btn.classList.toggle("is-active", idx === index);
+      });
+    }
   }
 
   function openLightbox(product, startIndex) {
@@ -221,11 +231,39 @@
     lightboxState = {
       gallery,
       index: Math.max(0, Math.min(startIndex || 0, gallery.length - 1)),
+      product,
     };
 
     lightboxImg.alt = product.name;
     lightboxTitle.textContent = product.name;
     lightboxPrice.textContent = product.price;
+    if (lightboxCategory) lightboxCategory.textContent = product.category || "";
+    if (lightboxDesc) {
+      lightboxDesc.textContent = product.description || "";
+      lightboxDesc.hidden = !product.description;
+    }
+    if (lightboxStock) {
+      lightboxStock.textContent = product.inStock ? "Em estoque" : "Fora de estoque";
+      lightboxStock.className = `stock-badge ${product.inStock ? "in-stock" : "out-stock"}`;
+    }
+    if (lightboxActionBtn) {
+      lightboxActionBtn.textContent = product.inStock ? "Encomendar" : "Avise-me";
+      lightboxActionBtn.className = `btn ${product.inStock ? "btn-primary" : "btn-restock"}`;
+    }
+    if (lightboxThumbs) {
+      if (gallery.length > 1) {
+        lightboxThumbs.innerHTML = gallery
+          .map(
+            (src, idx) =>
+              `<button type="button" class="lightbox-thumb${idx === lightboxState.index ? " is-active" : ""}" data-index="${idx}" aria-label="Ver foto ${idx + 1}"><img src="${escapeHtml(src)}" alt="" /></button>`
+          )
+          .join("");
+        lightboxThumbs.hidden = false;
+      } else {
+        lightboxThumbs.innerHTML = "";
+        lightboxThumbs.hidden = true;
+      }
+    }
     updateLightboxView();
 
     lightboxModal.hidden = false;
@@ -375,6 +413,23 @@
   if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
   if (lightboxPrev) lightboxPrev.addEventListener("click", () => stepLightbox(-1));
   if (lightboxNext) lightboxNext.addEventListener("click", () => stepLightbox(1));
+  if (lightboxThumbs) {
+    lightboxThumbs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".lightbox-thumb");
+      if (!btn) return;
+      lightboxState.index = Number(btn.dataset.index) || 0;
+      updateLightboxView();
+    });
+  }
+  if (lightboxActionBtn) {
+    lightboxActionBtn.addEventListener("click", () => {
+      const product = lightboxState.product;
+      if (!product) return;
+      closeLightbox();
+      if (product.inStock) openOrderModal(product);
+      else requestRestock(product);
+    });
+  }
   if (lightboxModal) {
     lightboxModal.addEventListener("click", (event) => {
       if (event.target === lightboxModal) closeLightbox();

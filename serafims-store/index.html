@@ -341,12 +341,21 @@
         <img src="" alt="" class="lightbox-img" id="lightboxImg" />
         <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Próxima foto">&#8250;</button>
       </div>
+      <div class="lightbox-thumbs" id="lightboxThumbs" hidden></div>
       <div class="lightbox-caption">
-        <div>
+        <div class="lightbox-info">
+          <div class="lightbox-meta-row">
+            <span class="lightbox-category" id="lightboxCategory"></span>
+            <span class="stock-badge" id="lightboxStock"></span>
+            <span class="lightbox-counter" id="lightboxCounter"></span>
+          </div>
           <h3 class="lightbox-title" id="lightboxTitle"></h3>
+          <p class="lightbox-desc" id="lightboxDesc"></p>
           <p class="lightbox-price" id="lightboxPrice"></p>
         </div>
-        <span class="lightbox-counter" id="lightboxCounter"></span>
+        <div class="lightbox-actions">
+          <button type="button" class="btn btn-primary" id="lightboxActionBtn">Encomendar</button>
+        </div>
       </div>
     </div>
   </div>
