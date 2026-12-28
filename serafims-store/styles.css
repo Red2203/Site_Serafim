@@ -1057,11 +1057,13 @@ a {
 .lightbox-dialog {
   position: relative;
   width: 100%;
-  max-width: 680px;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
   background: linear-gradient(180deg, rgba(18, 15, 24, 0.98) 0%, rgba(10, 9, 14, 0.99) 100%);
   border: 1px solid rgba(164, 128, 184, 0.35);
   border-radius: 14px;
-  padding: 1.35rem;
+  padding: 1.15rem;
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.95), 0 0 32px rgba(120, 70, 150, 0.14);
 }
 
@@ -1080,8 +1082,8 @@ a {
   border: 1px solid var(--silver-faint);
   border-radius: var(--radius);
   overflow: hidden;
-  min-height: 300px;
-  max-height: 75vh;
+  min-height: 240px;
+  max-height: 52vh;
 }
 
 .lightbox-img {
