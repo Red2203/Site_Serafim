@@ -1709,6 +1709,97 @@ a {
   }
 
   .section {
-    padding: 3.75rem 0;
+    padding: 3rem 0;
+  }
+
+  /* Hero mais compacto e proporcional no celular */
+  .hero {
+    min-height: 46vh;
+    padding: 5.5rem 0 2.5rem;
+  }
+
+  .hero-logo {
+    width: 108px;
+    height: 108px;
+    margin-bottom: 1rem;
+  }
+
+  .hero-title {
+    font-size: clamp(1.75rem, 7vw, 2.25rem);
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  /* Filtros em linha única com rolagem horizontal no celular */
+  .filter-bar {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 0.35rem;
+  }
+
+  .filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-btn {
+    flex-shrink: 0;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.82rem;
+  }
+
+  /* Grade de produtos em 2 colunas compactas no celular */
+  .product-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  .product-body {
+    padding: 0.75rem;
+  }
+
+  .product-title {
+    font-size: 0.9rem;
+    line-height: 1.3;
+  }
+
+  .product-price {
+    font-size: 0.95rem;
+  }
+
+  /* Modal do produto otimizado para toque no celular */
+  .lightbox-dialog {
+    padding: 0.9rem;
+    max-height: 92vh;
+  }
+
+  .lightbox-stage {
+    min-height: 200px;
+    max-height: 42vh;
+  }
+
+  .lightbox-thumb {
+    width: 44px;
+    height: 44px;
+  }
+
+  .lightbox-caption {
+    padding-top: 0.75rem;
+    gap: 0.75rem;
+  }
+
+  .lightbox-actions {
+    width: 100%;
+  }
+
+  .lightbox-actions .btn {
+    width: 100%;
+    text-align: center;
   }
 }
