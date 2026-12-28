@@ -1028,6 +1028,32 @@ a {
   backdrop-filter: blur(8px);
 }
 
+.gothic-side-ornaments {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 54px;
+  height: 420px;
+  color: rgba(186, 152, 210, 0.38);
+  pointer-events: none;
+  z-index: 1;
+  display: none;
+}
+
+.gothic-side-left {
+  left: 16px;
+}
+
+.gothic-side-right {
+  right: 16px;
+}
+
+@media (min-width: 1180px) {
+  .gothic-side-ornaments {
+    display: block;
+  }
+}
+
 .lightbox-dialog {
   position: relative;
   width: 100%;
