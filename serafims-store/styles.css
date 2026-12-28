@@ -1031,7 +1031,7 @@ a {
 .lightbox-dialog {
   position: relative;
   width: 100%;
-  max-width: 800px;
+  max-width: 680px;
   background: linear-gradient(180deg, rgba(18, 15, 24, 0.98) 0%, rgba(10, 9, 14, 0.99) 100%);
   border: 1px solid rgba(164, 128, 184, 0.35);
   border-radius: 14px;
