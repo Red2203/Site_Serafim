@@ -153,7 +153,7 @@
 
         const actionBtn = product.inStock
           ? `<button type="button" class="btn btn-primary btn-full order-btn" data-id="${escapeHtml(product.id)}">
-               Encomendar via Direct
+               Encomendar
              </button>`
           : `<button type="button" class="btn btn-restock btn-full restock-btn" data-id="${escapeHtml(product.id)}">
                Avise-me quando voltar
@@ -187,7 +187,7 @@
     modalProductName.textContent = product.name;
     modalProductPrice.textContent = product.price;
 
-    const rawMessage = `Olá! Tenho interesse na peça "${product.name}" (${product.price}) da Serafim Store. Gostaria de combinar a entrega em Canindé - CE.`;
+    const rawMessage = `Oi! Quero encomendar: ${product.name} (${product.price}). Entrega em Canindé - CE.`;
     if (modalMessagePreview) modalMessagePreview.textContent = rawMessage;
 
     const handle = (cfg.instagramHandle || "serafimsstore").replace(/^@/, "");
