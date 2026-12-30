@@ -514,12 +514,14 @@
   setupForm(
     "suggestionForm",
     "suggestionFeedback",
+    "suggestion",
     "Sugestão registrada com sucesso! Agradecemos por ajudar a construir o catálogo da Serafim Store."
   );
 
   setupForm(
     "contactForm",
     "contactFeedback",
+    "contact",
     "Mensagem enviada com sucesso! Retornaremos o mais breve possível pelo canal informado."
   );
 
