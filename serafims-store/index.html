@@ -161,7 +161,7 @@
 
             <div class="form-group">
               <label for="sugContact">Instagram ou Contato <span class="required">*</span></label>
-              <input type="text" id="sugContact" name="contact" placeholder="@seuinstagram ou WhatsApp" required />
+              <input type="text" id="sugContact" name="contact" placeholder="@seuinstagram ou e-mail" required />
             </div>
           </div>
 
@@ -269,13 +269,13 @@
               <h3>Envio &amp; Atendimento</h3>
               <ul class="info-list">
                 <li>
-                  <strong>Envios para todo o Brasil:</strong> Postagem via Correios ou transportadora com código de rastreio.
+                  <strong>Envio somente para Canindé - Ceará:</strong> Entregas locais combinadas diretamente pelo Direct.
                 </li>
                 <li>
-                  <strong>Atendimento:</strong> Segunda a Sábado, das 10h às 19h via Direct e WhatsApp.
+                  <strong>Atendimento:</strong> Segunda a Sábado, das 10h às 19h via Direct do Instagram.
                 </li>
                 <li>
-                  <strong>Encomendas:</strong> Peças em estoque têm envio imediato após confirmação do pedido.
+                  <strong>Encomendas:</strong> Peças em estoque têm entrega combinada após confirmação do pedido.
                 </li>
               </ul>
             </div>
@@ -330,7 +330,7 @@
   </footer>
 
   <!-- =====================================================================
-       MODAL DE ENCOMENDA (INSTAGRAM / WHATSAPP)
+       MODAL DE ENCOMENDA (INSTAGRAM DIRECT)
        ===================================================================== -->
   <div class="modal-backdrop" id="orderModal" hidden>
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -340,14 +340,12 @@
       <p class="modal-product-name" id="modalProductName"></p>
       <p class="modal-product-price" id="modalProductPrice"></p>
       <p class="modal-desc">
-        Escolha seu canal preferido para concluir o pedido diretamente com a loja:
+        A mensagem abaixo será copiada automaticamente ao abrir o Direct da loja (envio somente para Canindé - Ceará):
       </p>
+      <p class="modal-desc" id="modalMessagePreview" style="background: rgba(255,255,255,0.04); padding: 0.75rem; border-radius: 8px; border: 1px solid rgba(164,128,184,0.22); font-size: 0.85rem;"></p>
       <div class="modal-actions">
-        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full" id="modalWaBtn">
-          Encomendar via WhatsApp
-        </a>
-        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-full" id="modalIgBtn">
-          Encomendar via Instagram (@serafimsstore)
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full" id="modalIgBtn">
+          Copiar Mensagem e Ir para o Direct (@serafimsstore)
         </a>
       </div>
     </div>

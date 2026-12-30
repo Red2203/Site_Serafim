@@ -16,7 +16,7 @@
   const modalClose = document.getElementById("modalClose");
   const modalProductName = document.getElementById("modalProductName");
   const modalProductPrice = document.getElementById("modalProductPrice");
-  const modalWaBtn = document.getElementById("modalWaBtn");
+  const modalMessagePreview = document.getElementById("modalMessagePreview");
   const modalIgBtn = document.getElementById("modalIgBtn");
 
   // Lightbox (Imagem Ampliada)
@@ -153,7 +153,7 @@
 
         const actionBtn = product.inStock
           ? `<button type="button" class="btn btn-primary btn-full order-btn" data-id="${escapeHtml(product.id)}">
-               Encomendar via Instagram / WhatsApp
+               Encomendar via Direct
              </button>`
           : `<button type="button" class="btn btn-restock btn-full restock-btn" data-id="${escapeHtml(product.id)}">
                Avise-me quando voltar
@@ -187,11 +187,17 @@
     modalProductName.textContent = product.name;
     modalProductPrice.textContent = product.price;
 
-    const message = encodeURIComponent(
-      `Olá! Tenho interesse na peça "${product.name}" (${product.price}) da Serafim Store.`
-    );
-    modalWaBtn.href = `https://wa.me/${cfg.whatsappNumber}?text=${message}`;
-    modalIgBtn.href = cfg.instagramUrl;
+    const rawMessage = `Olá! Tenho interesse na peça "${product.name}" (${product.price}) da Serafim Store. Gostaria de combinar a entrega em Canindé - CE.`;
+    if (modalMessagePreview) modalMessagePreview.textContent = rawMessage;
+
+    const handle = (cfg.instagramHandle || "serafimsstore").replace(/^@/, "");
+    const dmUrl = `https://ig.me/m/${handle}?text=${encodeURIComponent(rawMessage)}`;
+    modalIgBtn.href = dmUrl;
+    modalIgBtn.onclick = () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(rawMessage).catch(() => {});
+      }
+    };
 
     orderModal.hidden = false;
     document.body.style.overflow = "hidden";
