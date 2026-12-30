@@ -126,8 +126,6 @@
   const configForm = document.getElementById("configForm");
   const cfgIgHandle = document.getElementById("cfgIgHandle");
   const cfgIgUrl = document.getElementById("cfgIgUrl");
-  const cfgWaNumber = document.getElementById("cfgWaNumber");
-  const cfgWaDisplay = document.getElementById("cfgWaDisplay");
   const cfgEmail = document.getElementById("cfgEmail");
 
   const exportJsBtn = document.getElementById("exportJsBtn");
@@ -339,8 +337,6 @@
     const cfg = SerafimStore.getConfig();
     cfgIgHandle.value = cfg.instagramHandle || "";
     cfgIgUrl.value = cfg.instagramUrl || "";
-    cfgWaNumber.value = cfg.whatsappNumber || "";
-    cfgWaDisplay.value = cfg.whatsappDisplay || "";
     cfgEmail.value = cfg.email || "";
   }
 
@@ -503,8 +499,6 @@
     const cfg = SerafimStore.getConfig();
     cfg.instagramHandle = cfgIgHandle.value.trim();
     cfg.instagramUrl = cfgIgUrl.value.trim();
-    cfg.whatsappNumber = cfgWaNumber.value.replace(/\D/g, "");
-    cfg.whatsappDisplay = cfgWaDisplay.value.trim();
     cfg.email = cfgEmail.value.trim();
     try {
       await SerafimStore.saveConfigCloud(cfg);
