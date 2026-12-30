@@ -583,10 +583,70 @@
     });
   }
 
+  const adminMessagesList = document.getElementById("adminMessagesList");
+  const refreshMessagesBtn = document.getElementById("refreshMessagesBtn");
+
+  async function renderAdminMessages() {
+    if (!adminMessagesList || typeof SerafimStore.getMessagesCloud !== "function") return;
+    try {
+      const msgs = await SerafimStore.getMessagesCloud();
+      if (!msgs.length) {
+        adminMessagesList.innerHTML = '<p class="gallery-empty">Nenhuma sugestão ou mensagem recebida ainda.</p>';
+        return;
+      }
+      adminMessagesList.innerHTML = msgs
+        .map((m) => {
+          const badge = m.type === "contact" ? "Contato" : "Sugestão";
+          const cat = m.category ? ` • ${escapeHtml(m.category)}` : "";
+          const date = m.created_at ? new Date(m.created_at).toLocaleString("pt-BR") : "";
+          return `
+            <div class="admin-item-row" data-msg-id="${escapeHtml(m.id)}">
+              <div class="admin-item-info">
+                <div class="admin-item-top">
+                  <span class="admin-item-cat">${badge}${cat}</span>
+                  <span class="admin-item-photos">${escapeHtml(date)}</span>
+                </div>
+                <h3 class="admin-item-name">${escapeHtml(m.name)} (${escapeHtml(m.contact)})</h3>
+                <p class="admin-item-price" style="font-weight:400; color: var(--text-muted);">${escapeHtml(m.message)}</p>
+              </div>
+              <div class="admin-item-actions">
+                <button type="button" class="btn btn-restock btn-sm" data-action="delete-msg">Excluir</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    } catch (err) {
+      adminMessagesList.innerHTML = '<p class="gallery-empty">Erro ao carregar mensagens do Supabase.</p>';
+    }
+  }
+
+  if (refreshMessagesBtn) {
+    refreshMessagesBtn.addEventListener("click", renderAdminMessages);
+  }
+
+  if (adminMessagesList) {
+    adminMessagesList.addEventListener("click", async (e) => {
+      const btn = e.target.closest('button[data-action="delete-msg"]');
+      if (!btn) return;
+      const row = btn.closest("[data-msg-id]");
+      const id = row && row.dataset.msgId;
+      if (!id) return;
+      try {
+        await SerafimStore.deleteMessageCloud(id);
+        renderAdminMessages();
+        showToast("Mensagem excluída.");
+      } catch (err) {
+        showToast("Erro ao excluir mensagem.", "error");
+      }
+    });
+  }
+
   // Inicialização
   renderGalleryPreview();
   hydrateConfigForm();
   renderAdminList();
+  renderAdminMessages();
 
   if (typeof SerafimStore.syncFromCloud === "function") {
     SerafimStore.syncFromCloud().then((res) => {

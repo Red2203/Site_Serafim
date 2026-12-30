@@ -223,6 +223,31 @@
     await saveConfigCloud(defaultCfg);
   }
 
+  async function saveMessageCloud(msg) {
+    return await supabaseRequest("store_messages", {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: {
+        type: msg.type || "suggestion",
+        name: msg.name || "",
+        contact: msg.contact || "",
+        category: msg.category || "",
+        message: msg.message || "",
+      },
+    });
+  }
+
+  async function getMessagesCloud() {
+    const rows = await supabaseRequest("store_messages?select=*&order=created_at.desc");
+    return Array.isArray(rows) ? rows : [];
+  }
+
+  async function deleteMessageCloud(id) {
+    await supabaseRequest(`store_messages?id=eq.${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+  }
+
   global.SerafimStore = {
     STORAGE_KEYS,
     getConfig,
@@ -237,5 +262,8 @@
     deleteProductCloud,
     saveConfigCloud,
     resetAllCloud,
+    saveMessageCloud,
+    getMessagesCloud,
+    deleteMessageCloud,
   };
 })(window);
