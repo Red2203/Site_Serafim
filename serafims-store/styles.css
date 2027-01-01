@@ -1207,6 +1207,12 @@ a {
   line-height: 1.45;
 }
 
+.lightbox-shipping {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted, #9a9490);
+}
+
 .lightbox-actions {
   display: flex;
   align-items: center;
