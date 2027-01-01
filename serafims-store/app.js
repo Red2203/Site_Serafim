@@ -16,6 +16,7 @@
   const modalClose = document.getElementById("modalClose");
   const modalProductName = document.getElementById("modalProductName");
   const modalProductPrice = document.getElementById("modalProductPrice");
+  const modalDeliveryTime = document.getElementById("modalDeliveryTime");
   const modalMessagePreview = document.getElementById("modalMessagePreview");
   const modalIgBtn = document.getElementById("modalIgBtn");
 
@@ -187,17 +188,25 @@
     modalProductName.textContent = product.name;
     modalProductPrice.textContent = product.price;
 
-    const rawMessage = `Oi! Quero encomendar: ${product.name} (${product.price}). Entrega em Canindé - CE.`;
-    if (modalMessagePreview) modalMessagePreview.textContent = rawMessage;
-
     const handle = (cfg.instagramHandle || "serafimsstore").replace(/^@/, "");
-    const dmUrl = `https://ig.me/m/${handle}?text=${encodeURIComponent(rawMessage)}`;
-    modalIgBtn.href = dmUrl;
-    modalIgBtn.onclick = () => {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(rawMessage).catch(() => {});
-      }
-    };
+
+    function updateOrderMessage() {
+      const timeVal = modalDeliveryTime && modalDeliveryTime.value ? modalDeliveryTime.value : "";
+      const timePart = timeVal ? ` Horário da entrega: ${timeVal}.` : "";
+      const rawMessage = `Oi! Quero encomendar: ${product.name} (${product.price}). Entrega em Canindé - CE.${timePart}`;
+      if (modalMessagePreview) modalMessagePreview.textContent = rawMessage;
+      modalIgBtn.href = `https://ig.me/m/${handle}?text=${encodeURIComponent(rawMessage)}`;
+      modalIgBtn.onclick = () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(rawMessage).catch(() => {});
+        }
+      };
+    }
+
+    if (modalDeliveryTime) {
+      modalDeliveryTime.oninput = updateOrderMessage;
+    }
+    updateOrderMessage();
 
     orderModal.hidden = false;
     document.body.style.overflow = "hidden";
