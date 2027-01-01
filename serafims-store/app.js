@@ -204,6 +204,7 @@
     }
 
     if (modalDeliveryTime) {
+      modalDeliveryTime.onchange = updateOrderMessage;
       modalDeliveryTime.oninput = updateOrderMessage;
     }
     updateOrderMessage();
